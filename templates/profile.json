@@ -1,0 +1,69 @@
+{
+  "_meta": {
+    "purpose": "Answers for application forms. Fill forms from this, never from parsed or autofilled content. Career/career-file.md wins on any conflict.",
+    "null_means": "Ask, then record the answer here.",
+    "never_store": "Passwords, government ID numbers, bank details, or voluntary self-identification answers.",
+    "updated": null
+  },
+  "contact": {
+    "legal_first_name": null,
+    "legal_middle_name": null,
+    "legal_last_name": null,
+    "preferred_name": null,
+    "email": null,
+    "phone": null,
+    "phone_type": "Mobile",
+    "street_address": null,
+    "city": null,
+    "state": null,
+    "postal_code": null,
+    "country": null
+  },
+  "links": { "linkedin": null, "portfolio": null, "other_website": null },
+  "work_authorization": {
+    "authorized_to_work": null,
+    "requires_sponsorship_now_or_future": null,
+    "subject_to_non_compete": null
+  },
+  "salary": {
+    "desired": null,
+    "optional_field_rule": "Leave blank.",
+    "required_field_rule": null
+  },
+  "work_history": [
+    {
+      "order": 1,
+      "company": null,
+      "title": null,
+      "location": null,
+      "start": "MM/YYYY",
+      "end": "MM/YYYY",
+      "current": null,
+      "description": null
+    }
+  ],
+  "work_history_rows_for_forms": null,
+  "education": [
+    {
+      "school": null,
+      "degree": null,
+      "field": null,
+      "start_year": null,
+      "end_year": null,
+      "graduated": null,
+      "form_fallback": "If the school isn't listed, choose Other."
+    }
+  ],
+  "highest_degree_completed": null,
+  "certifications": [],
+  "languages": [],
+  "skills": [],
+  "screening": {
+    "years_rule": "Compute from work_history dates, rounded down. If the skill isn't clearly in the career file, ask.",
+    "over_18": null,
+    "start_date_or_notice": null,
+    "may_we_contact_present_employer": null,
+    "shifts_and_weekends": null,
+    "how_did_you_hear": "The board the posting came from, or the company website"
+  }
+}

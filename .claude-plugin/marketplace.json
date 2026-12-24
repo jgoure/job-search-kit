@@ -1,0 +1,12 @@
+{
+  "name": "job-search-kit",
+  "description": "Job search workflows for Claude",
+  "owner": { "name": "jgoure" },
+  "plugins": [
+    {
+      "name": "job-search-kit",
+      "source": "./",
+      "description": "Triage job email, search job boards, track roles on a pipeline board, and prepare tailored applications."
+    }
+  ]
+}

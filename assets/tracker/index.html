@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Job Search Pipeline</title>
+<meta name="claude:search" content="A job application tracker laid out as a Kanban board. Add roles, drag cards from To review through Applied, Interviewing and Offer to Closed, record follow-up dates, and link the resume and cover letter each employer received. Also has a sortable table, summary counts and CSV export.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+[hidden]{display:none!important}
+:root{color-scheme:light;
+  --bg:#F3F5F2; --surface:#FFFFFF; --sunk:#E9EDE8; --ink:#18211D; --muted:#66716B; --line:#D9DFD8;
+  --accent:#1F6B57; --accent-ink:#FFFFFF; --accent-soft:#DCEDE6;
+  --due:#A8660F; --due-soft:#FBEBD2; --bad:#A33A2E; --bad-soft:#F6DEDA; --good:#2E7D32; --good-soft:#DDF0DE;
+  --shadow:0 1px 2px rgba(20,35,28,.06),0 2px 8px rgba(20,35,28,.05);
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Public Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--bg:#111513;--surface:#1A201D;--sunk:#151A17;--ink:#E6ECE8;--muted:#95A29B;--line:#2B3430;
+  --accent:#5DBF9F;--accent-ink:#0D1A15;--accent-soft:#1D3A30;--due:#E3A84C;--due-soft:#3A2C14;--bad:#E58B7F;--bad-soft:#3A1F1B;--good:#7FCB84;--good-soft:#1C331E;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;--bg:#111513;--surface:#1A201D;--sunk:#151A17;--ink:#E6ECE8;--muted:#95A29B;--line:#2B3430;
+  --accent:#5DBF9F;--accent-ink:#0D1A15;--accent-soft:#1D3A30;--due:#E3A84C;--due-soft:#3A2C14;--bad:#E58B7F;--bad-soft:#3A1F1B;--good:#7FCB84;--good-soft:#1C331E;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);margin:0}
+.wrap{max-width:1400px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;font-weight:700}
+h2{font-size:17px;font-weight:600}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.sub{color:var(--muted);font-size:13px}
+.btn{font:600 13px/1 var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 13px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--bad)}
+.btn.danger.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible,.doc a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.banner{background:var(--due-soft);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font:700 24px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.stat.due b{color:var(--due)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{font:600 13px var(--body);background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:9px 12px;cursor:pointer;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:1 1 200px}
+.board-scroll{overflow-x:auto;padding-bottom:6px}
+.board{display:grid;gap:10px}
+.col.collapsed{padding:6px 4px;align-items:center;cursor:pointer}
+.col.collapsed .col-h{flex-direction:column;align-items:center;gap:8px;padding:2px 0}
+.col.collapsed h3{writing-mode:vertical-rl;white-space:nowrap}
+.col-btn{font:500 12px/1 var(--mono);background:none;border:0;color:var(--muted);cursor:pointer;padding:3px 5px;border-radius:5px}
+.col-btn:hover{background:var(--surface);color:var(--ink)}
+.col-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.col-h .tools{display:flex;align-items:center;gap:2px}
+.colmenu{position:relative}
+.colmenu summary{list-style:none}
+.colmenu summary::-webkit-details-marker{display:none}
+.colmenu .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:10;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:10px;display:flex;flex-direction:column;gap:6px;min-width:220px}
+.colmenu .pop{align-items:stretch;text-align:left}
+.colmenu .pop label{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;font-weight:500;color:var(--ink);font-size:13px;white-space:nowrap}
+.colmenu .pop input{flex:none;width:auto;margin:0}
+.colmenu .pop .hint{margin-bottom:2px}
+.col{background:var(--sunk);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.col.over{outline:2px dashed var(--accent);outline-offset:-2px}
+.col-h{display:flex;justify-content:space-between;align-items:baseline;padding:4px 4px 2px}
+.col-h h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-family:var(--body)}
+.count{font:500 12px var(--mono);color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 11px;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);min-width:0}
+.card:hover{border-color:var(--muted)}
+.card.is-due{border-left:3px solid var(--due)}
+.card .co{font-weight:600}
+.card .role{font-size:13px;color:var(--muted);line-height:1.35}
+.meta{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.chip{font:500 11px/1 var(--mono);padding:4px 6px;border-radius:5px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.chip.src{background:transparent;border:1px solid var(--line)}
+.chip.due{background:var(--due-soft);color:var(--due)}
+.chip.hi{background:var(--bad-soft);color:var(--bad)}
+.card.is-low{opacity:.6;filter:grayscale(.6)}
+.card.is-low:hover,.card.is-low:focus-visible{opacity:1;filter:none}
+.chip.out-Rejected,.chip.out-Ghosted{background:var(--bad-soft);color:var(--bad)}
+.chip.out-Accepted{background:var(--good-soft);color:var(--good)}
+.docs{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);padding-top:6px}
+.doc{display:grid;grid-template-columns:26px 1fr;gap:6px;align-items:baseline;font-size:12px;line-height:1.35;min-width:0}
+.doc .k{font:500 10px/1 var(--mono);color:var(--muted);letter-spacing:.03em}
+.doc a{color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+.doc a:hover{text-decoration:underline}
+.doc span.t{color:var(--ink);overflow-wrap:anywhere}
+a.posting{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
+a.posting:hover{color:var(--accent);text-decoration-color:var(--accent)}
+a.posting:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a.posting span{color:var(--muted);font-size:11px}
+.next{font-size:12px;color:var(--muted)}
+.empty-col{font-size:12px;color:var(--muted);padding:8px 6px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:28px 20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.empty p{margin:0;color:var(--muted);max-width:62ch}
+.tbl-scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:980px;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--sunk);cursor:pointer;user-select:none;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--sunk)}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12px}
+td .docs{border-top:0;padding-top:0}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.hint.err{color:var(--bad)}
+.hint.ok{color:var(--good)}
+.scrim{position:fixed;inset:0;background:rgba(10,20,15,.45);display:flex;justify-content:flex-end;z-index:20}
+.drawer{background:var(--bg);width:min(560px,100%);height:100%;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;border-left:1px solid var(--line)}
+.drawer-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+input,select,textarea{font:400 14px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:8px 9px;width:100%}
+textarea{min-height:84px;resize:vertical}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0;display:flex;flex-direction:column;gap:12px}
+legend{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 6px}
+.docfield{display:flex;flex-direction:column;gap:6px}
+.docfield h4{margin:0;font:600 13px var(--body);color:var(--ink)}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.hist li{display:flex;gap:10px}
+.hist .d{font:500 12px var(--mono);color:var(--muted);min-width:88px}
+.foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom,0px));background:var(--bg);padding-block:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:13px;z-index:30}
+@media (prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Job Search Pipeline</h1>
+      <div class="sub">Track roles from first look to offer, with the exact resume and cover letter each one received.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="exportBtn" type="button" hidden>Export CSV</button>
+      <button class="btn primary" id="addJobBtn" type="button">+ Add job</button>
+    </div>
+  </header>
+  <div class="banner" id="banner" hidden></div>
+
+  <section class="stats" id="stats" aria-label="Summary"></section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-view="board" id="tab-board" type="button">Pipeline</button>
+    <button class="tab" role="tab" data-view="list" id="tab-list" type="button">All jobs</button>
+  </nav>
+
+  <main id="view"></main>
+</div>
+<div id="drawerRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+const STAGES=[
+  {id:"interested",label:"To review"},
+  {id:"shortlist",label:"Shortlist"},
+  {id:"applied",label:"Applied"},
+  {id:"screen",label:"Recruiter screen"},
+  {id:"interview",label:"Interviewing"},
+  {id:"offer",label:"Offer"},
+  {id:"closed",label:"Closed"}
+];
+const STAGE_IDX=Object.fromEntries(STAGES.map((s,i)=>[s.id,i]));
+const OUTCOMES=["Passed","Rejected","Withdrew","Ghosted","Declined","Accepted"];
+/* Closed cards split across two board columns by outcome; both keep stage "closed". */
+const PASSED_OUTCOMES=["Passed","Withdrew"];
+const BOARD_COLS=[
+  ...STAGES.filter(s=>s.id!=="closed").map(s=>({...s,stage:s.id})),
+  {id:"closed",stage:"closed",label:"Closed"},
+  {id:"closed-passed",stage:"closed",label:"Passed / Withdrew"}
+];
+function boardCol(j){const s=j.stage||"interested";return s!=="closed"?s:PASSED_OUTCOMES.includes(j.outcome)?"closed-passed":"closed";}
+const DOCS=[{id:"resume",label:"Resume",k:"RES"},{id:"cover",label:"Cover letter",k:"CL"}];
+const DRIVE="Google Drive";
+
+const state={jobs:[],view:"board",q:"",sort:{key:"updatedAt",dir:"desc"},db:null,mcp:undefined};
+try{const v=localStorage.getItem("jst-view");if(v==="board"||v==="list")state.view=v;}catch(e){}
+/* Collapsed and hidden board columns are a per-viewer layout choice, kept in this browser only. */
+state.cols={collapsed:[],hidden:[]};state.colMenuOpen=false;
+try{const c=JSON.parse(localStorage.getItem("jst-cols")||"null");if(c&&Array.isArray(c.collapsed)&&Array.isArray(c.hidden))state.cols=c;}catch(e){}
+function saveCols(){try{localStorage.setItem("jst-cols",JSON.stringify(state.cols));}catch(e){}}
+function toggleCol(kind,id){const a=state.cols[kind],i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);saveCols();render();}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function fmt(d){if(!d)return"";const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{month:"short",day:"numeric"});}
+function daysSince(d){if(!d)return null;const [y,m,dd]=d.split("-").map(Number);return Math.round((new Date(today()+"T00:00")-new Date(y,m-1,dd))/864e5);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+const PRIO_RANK={High:0,Medium:1,Low:2};
+function prioRank(j){return PRIO_RANK[j.priority]??1;}
+function isDue(j){return j.stage!=="closed"&&j.nextDate&&j.nextDate<=today();}
+function reached(j,stageId){if(STAGE_IDX[j.stage]>=STAGE_IDX[stageId]&&j.stage!=="closed")return true;return (j.history||[]).some(h=>STAGE_IDX[h.stage]>=STAGE_IDX[stageId]&&h.stage!=="closed");}
+function roleHtml(j){const u=safeUrl(j.url);return u?`<a class="posting" href="${esc(u)}" target="_blank" rel="noopener" data-stop title="Open job posting">${esc(j.role)}<span aria-hidden="true"> ↗</span></a>`:esc(j.role);}
+function safeUrl(u){u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:"";}
+function driveId(u){
+  u=String(u||"");
+  let m=u.match(/\/d\/([A-Za-z0-9_-]{10,})/)||u.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+  return m&&/google\.com/.test(u)?m[1]:null;
+}
+function toast(t){const r=$("#toastRoot");r.innerHTML=`<div class="toast" role="status">${esc(t)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>r.innerHTML="",2400);}
+
+/* ---------- storage ---------- */
+async function saveJob(j){
+  j.updatedAt=new Date().toISOString();
+  if(state.db){try{await state.db.collection("jobs").doc(j.id).set(stripId(j));}catch(e){return fail(e);}}
+  else{const i=state.jobs.findIndex(x=>x.id===j.id);if(i>=0)state.jobs[i]=j;else state.jobs.push(j);render();}
+  return true;
+}
+async function deleteJob(id){
+  if(state.db){try{await state.db.collection("jobs").doc(id).delete();}catch(e){return fail(e);}}
+  else{state.jobs=state.jobs.filter(x=>x.id!==id);render();}
+  return true;
+}
+function stripId(o){const c={...o};delete c.id;return JSON.parse(JSON.stringify(c));}
+function fail(e){
+  const c=e&&e.code;
+  toast(c==="invalid_argument"?"You have view-only access, so changes can't be saved.":c==="quota_exceeded"?"The tracker is full. Delete some closed jobs to make room.":"Couldn't save. Check your connection and try again.");
+  return false;
+}
+
+/* ---------- render ---------- */
+function render(){renderStats();renderTabs();(state.view==="list"?renderList:renderBoard)();}
+
+function renderStats(){
+  const J=state.jobs,open=J.filter(j=>j.stage!=="closed");
+  const applied=J.filter(j=>reached(j,"applied")||j.dateApplied).length;
+  const responded=J.filter(j=>reached(j,"screen")).length;
+  const rate=applied?Math.round(responded/applied*100)+"%":"–";
+  const tiles=[
+    ["To review",J.filter(j=>j.stage==="interested").length],
+    ["Shortlist",J.filter(j=>j.stage==="shortlist").length],
+    ["Active applications",open.filter(j=>j.stage!=="interested"&&j.stage!=="shortlist").length],
+    ["Screens & interviews",J.filter(j=>j.stage==="interview"||j.stage==="screen").length],
+    ["Response rate",rate],
+    ["Follow-ups due",J.filter(isDue).length,"due"]
+  ];
+  $("#stats").innerHTML=tiles.map(([l,v,c])=>`<div class="stat ${c||""}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+}
+function renderTabs(){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.view===state.view));}
+
+function filtered(){
+  const q=state.q.trim().toLowerCase();if(!q)return state.jobs;
+  return state.jobs.filter(j=>[j.company,j.role,j.location,j.contact,j.notes,j.source,j.resumeTitle,j.coverTitle].join(" ").toLowerCase().includes(q));
+}
+function toolbar(){return `<div class="toolbar"><input id="q" type="search" placeholder="Search company, role, source, document, notes" value="${esc(state.q)}" aria-label="Search jobs"></div>`;}
+function bindToolbar(){const q=$("#q");if(!q)return;q.addEventListener("input",()=>{state.q=q.value;const pos=q.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(pos,pos);});}
+
+function emptyState(){
+  return `<div class="empty"><h2>Nothing tracked yet</h2>
+    <p>Add jobs as you find them. For each one, paste the Google Drive link to the resume and cover letter you sent, and the card shows those documents by name.</p>
+    <div class="actions"><button class="btn primary" type="button" data-act="add-job">+ Add job</button></div></div>`;
+}
+
+function docsBlock(j){
+  const rows=DOCS.map(d=>{
+    const url=safeUrl(j[d.id+"Url"]),title=j[d.id+"Title"]||(url?"Untitled document":"");
+    if(!title)return"";
+    return `<div class="doc"><span class="k">${d.k}</span>${url?`<a href="${esc(url)}" target="_blank" rel="noopener" data-stop>${esc(title)}</a>`:`<span class="t">${esc(title)}</span>`}</div>`;
+  }).join("");
+  return rows?`<div class="docs">${rows}</div>`:"";
+}
+
+function card(j){
+  const ds=daysSince(j.dateApplied);
+  return `<article class="card ${isDue(j)?"is-due":""} ${j.priority==="Low"?"is-low":""}" draggable="true" tabindex="0" data-id="${esc(j.id)}">
+    <div class="co">${esc(j.company||"Untitled company")}</div>
+    ${j.role?`<div class="role">${roleHtml(j)}</div>`:""}
+    <div class="meta">
+      ${j.source?`<span class="chip src">${esc(j.source)}</span>`:""}
+      ${j.priority==="High"?`<span class="chip hi">High</span>`:j.priority==="Low"?`<span class="chip">Low</span>`:""}
+      ${j.stage==="closed"&&j.outcome?`<span class="chip out-${esc(j.outcome)}">${esc(j.outcome)}</span>`:""}
+      ${ds!=null&&j.stage!=="closed"&&j.stage!=="interested"&&j.stage!=="shortlist"?`<span class="chip">${ds}d since applied</span>`:""}
+    </div>
+    ${docsBlock(j)}
+    ${j.nextStep||j.nextDate?`<div class="next">${isDue(j)?`<span class="chip due">Due ${esc(fmt(j.nextDate))}</span> `:j.nextDate?esc(fmt(j.nextDate))+" · ":""}${esc(j.nextStep||"")}</div>`:""}
+  </article>`;
+}
+
+function renderBoard(){
+  const J=filtered();
+  if(!state.jobs.length){$("#view").innerHTML=emptyState();return;}
+  const {collapsed,hidden}=state.cols;
+  const shown=BOARD_COLS.filter(s=>!hidden.includes(s.id));
+  const widths=shown.map(s=>collapsed.includes(s.id)?"44px":"minmax(190px,1fr)").join(" ");
+  const minW=shown.reduce((w,s)=>w+(collapsed.includes(s.id)?44:190)+10,0);
+  const menu=`<details class="colmenu" id="colMenu" ${state.colMenuOpen?"open":""}><summary class="btn">Columns${hidden.length?` · ${hidden.length} hidden`:""}</summary>
+    <div class="pop"><p class="hint">Show on the board</p>${BOARD_COLS.map(s=>`<label><input type="checkbox" data-show="${s.id}" ${hidden.includes(s.id)?"":"checked"}>${esc(s.label)}</label>`).join("")}</div></details>`;
+  $("#view").innerHTML=toolbar().replace(/<\/div>$/,menu+"</div>")+`<div style="height:10px"></div><div class="board-scroll"><div class="board" style="grid-template-columns:${widths};min-width:${minW}px">${shown.map(s=>{
+    const list=J.filter(j=>boardCol(j)===s.id).sort((a,b)=>(prioRank(a)-prioRank(b))||(isDue(b)-isDue(a))||((b.updatedAt||"").localeCompare(a.updatedAt||"")));
+    if(collapsed.includes(s.id))return `<section class="col collapsed" data-col="${s.id}" data-expand="${s.id}" title="Expand ${esc(s.label)}"><div class="col-h"><button class="col-btn" type="button" data-expand="${s.id}" aria-label="Expand ${esc(s.label)}">▸</button><span class="count">${list.length}</span><h3>${s.label}</h3></div></section>`;
+    return `<section class="col" data-col="${s.id}"><div class="col-h"><h3>${s.label}</h3><span class="tools"><span class="count">${list.length}</span><button class="col-btn" type="button" data-collapse="${s.id}" aria-label="Collapse ${esc(s.label)}" title="Collapse">◂</button><button class="col-btn" type="button" data-hide="${s.id}" aria-label="Hide ${esc(s.label)}" title="Hide (bring back from Columns)">✕</button></span></div>
+      ${list.map(card).join("")||`<div class="empty-col">${s.id==="interested"?"New leads you haven't read yet.":s.id==="shortlist"?"Roles you've read that clear your bar.":s.id==="closed-passed"?"Roles you passed on or withdrew from.":"Drag a card here."}</div>`}</section>`;
+  }).join("")}</div></div>`;
+  bindToolbar();bindBoard();
+  const cm=$("#colMenu");cm.addEventListener("toggle",()=>{state.colMenuOpen=cm.open;});
+  cm.querySelectorAll("[data-show]").forEach(b=>b.addEventListener("change",()=>toggleCol("hidden",b.dataset.show)));
+  document.querySelectorAll("[data-collapse]").forEach(b=>b.addEventListener("click",()=>toggleCol("collapsed",b.dataset.collapse)));
+  document.querySelectorAll("[data-hide]").forEach(b=>b.addEventListener("click",()=>toggleCol("hidden",b.dataset.hide)));
+  document.querySelectorAll("section[data-expand]").forEach(b=>b.addEventListener("click",()=>toggleCol("collapsed",b.dataset.expand)));
+}
+function bindBoard(){
+  document.querySelectorAll(".card").forEach(c=>{
+    c.addEventListener("click",e=>{if(e.target.closest("[data-stop]"))return;openJob(c.dataset.id);});
+    c.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===c)openJob(c.dataset.id);});
+    c.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",c.dataset.id);});
+  });
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover",e=>{e.preventDefault();col.classList.add("over");});
+    col.addEventListener("dragleave",()=>col.classList.remove("over"));
+    col.addEventListener("drop",async e=>{e.preventDefault();col.classList.remove("over");
+      const j=state.jobs.find(x=>x.id===e.dataTransfer.getData("text/plain"));const target=col.dataset.col;
+      if(!j||boardCol(j)===target)return;
+      const stage=BOARD_COLS.find(c=>c.id===target).stage;
+      let nj={...j};
+      if(nj.stage!==stage)nj=moveStage(nj,stage);
+      if(stage==="closed"){
+        // Keep the outcome only if it belongs in the column the card was dropped on.
+        if(nj.outcome&&PASSED_OUTCOMES.includes(nj.outcome)!==(target==="closed-passed"))nj.outcome="";
+        if(!nj.outcome){openJob(nj.id,nj);return;}
+      }
+      if(await saveJob(nj))toast("Moved to "+BOARD_COLS.find(c=>c.id===boardCol(nj)).label);
+    });
+  });
+}
+function moveStage(j,stage){
+  j.history=[...(j.history||[]),{stage,date:today()}];j.stage=stage;
+  if(stage==="applied"&&!j.dateApplied)j.dateApplied=today();
+  return j;
+}
+
+function renderList(){
+  if(!state.jobs.length){$("#view").innerHTML=emptyState();return;}
+  const cols=[["company","Company"],["role","Role"],["stage","Stage"],["source","Source"],["dateApplied","Applied"],["days","Days"],["docs","Resume & cover letter"],["nextDate","Next step"]];
+  const {key,dir}=state.sort;
+  const val=(j,k)=>k==="stage"?STAGE_IDX[j.stage]:k==="days"?(daysSince(j.dateApplied)??-1):k==="docs"?(j.resumeTitle||"")+(j.coverTitle||""):(j[k]||"");
+  const rows=[...filtered()].sort((a,b)=>{const x=val(a,key),y=val(b,key);return (x>y?1:x<y?-1:0)*(dir==="asc"?1:-1);});
+  $("#view").innerHTML=toolbar()+`<div style="height:10px"></div><div class="tbl-scroll"><table><thead><tr>${cols.map(([k,l])=>`<th data-k="${k}" scope="col">${l}${key===k?(dir==="asc"?" ↑":" ↓"):""}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(j=>{const ds=j.stage!=="interested"&&j.stage!=="shortlist"&&j.stage!=="closed"?daysSince(j.dateApplied):null;
+      return `<tr data-id="${esc(j.id)}"><td><strong>${esc(j.company)}</strong></td><td class="role">${roleHtml(j)}</td>
+      <td>${esc(STAGES[STAGE_IDX[j.stage]]?.label)}${j.stage==="closed"&&j.outcome?` · ${esc(j.outcome)}`:""}</td>
+      <td>${esc(j.source||"")}</td>
+      <td class="num">${esc(j.dateApplied||"")}</td><td class="num">${ds??""}</td>
+      <td>${docsBlock(j)}</td>
+      <td>${isDue(j)?`<span class="chip due">Due ${esc(fmt(j.nextDate))}</span> `:j.nextDate?`<span class="num">${esc(j.nextDate)}</span> `:""}${esc(j.nextStep||"")}</td></tr>`;}).join("")}</tbody></table></div>`;
+  bindToolbar();
+  document.querySelectorAll("th[data-k]").forEach(th=>th.addEventListener("click",()=>{const k=th.dataset.k;state.sort={key:k,dir:state.sort.key===k&&state.sort.dir==="asc"?"desc":"asc"};render();}));
+  document.querySelectorAll("tbody tr").forEach(tr=>tr.addEventListener("click",e=>{if(e.target.closest("[data-stop]"))return;openJob(tr.dataset.id);}));
+}
+
+/* ---------- Drive title lookup ---------- */
+async function getMcp(){
+  if(state.mcp!==undefined)return state.mcp;
+  const c=window.claude;state.mcp=c&&c.use?await c.use("mcp"):null;return state.mcp;
+}
+async function lookupTitle(fileId){
+  const mcp=await getMcp();
+  if(!mcp)return {err:"Drive lookup isn't available here. Type the document title."};
+  try{
+    const r=await mcp.callTool(DRIVE,"get_file_metadata",{fileId,excludeContentSnippets:true},{cache:{staleTime:60000}});
+    const p=r.payload;const title=p&&typeof p==="object"?p.title:null;
+    return title?{title:String(title)}:{err:"Drive didn't return a title. Type it in."};
+  }catch(e){
+    const code=e&&e.code;
+    const msg={
+      server_not_connected:"Add Google Drive in claude.ai Settings → Connectors to fill titles automatically, or type the title.",
+      needs_reauth:"Reconnect Google Drive in claude.ai Settings → Connectors, or type the title.",
+      selection_required:"Choose which Google Drive account to use when prompted, or type the title.",
+      not_in_manifest:"Drive access is turned off for this page. Type the document title.",
+      blocked_by_policy:"Your organization blocks this Drive lookup. Type the document title.",
+      tool_error:"Couldn't find that file in your Drive. Check the link, or type the title.",
+      server_unavailable:"Google Drive didn't respond. Try the link again in a moment, or type the title."
+    }[code]||"Couldn't look up the title. Type it in.";
+    return {err:msg};
+  }
+}
+
+/* ---------- drawer ---------- */
+/* Data that arrives while the form is open is held back, so draw it once the form closes. */
+function closeDrawer(){$("#drawerRoot").innerHTML="";document.removeEventListener("keydown",escClose);render();}
+function escClose(e){if(e.key==="Escape")closeDrawer();}
+function shell(inner){
+  $("#drawerRoot").innerHTML=`<div class="scrim" id="scrim"><form class="drawer" id="dform" role="dialog" aria-modal="true" novalidate>${inner}</form></div>`;
+  $("#scrim").addEventListener("mousedown",e=>{if(e.target.id==="scrim")closeDrawer();});
+  document.addEventListener("keydown",escClose);
+  const first=$("#dform").querySelector("input,select,textarea");if(first)first.focus();
+}
+function docField(d,j){
+  return `<div class="docfield"><h4>${d.label}</h4>
+    <label for="f-${d.id}Url">Google Drive link<input id="f-${d.id}Url" name="${d.id}Url" type="url" value="${esc(j[d.id+"Url"]||"")}" placeholder="https://docs.google.com/document/d/…"></label>
+    <label for="f-${d.id}Title">Document title<input id="f-${d.id}Title" name="${d.id}Title" value="${esc(j[d.id+"Title"]||"")}" placeholder="Filled from Drive when you paste a link"></label>
+    <p class="hint" id="h-${d.id}" aria-live="polite"></p></div>`;
+}
+function bindDocField(d){
+  const u=$(`#f-${d.id}Url`),t=$(`#f-${d.id}Title`),h=$(`#h-${d.id}`);
+  let auto=!t.value,last="";
+  t.addEventListener("input",()=>{auto=!t.value;});
+  const go=async()=>{
+    const v=u.value.trim();if(v===last)return;last=v;
+    h.className="hint";h.textContent="";
+    if(!v)return;
+    const id=driveId(v);
+    if(!id){h.textContent="Not a Google Drive link, so the title can't be filled automatically.";return;}
+    if(!auto&&t.value)return;
+    h.textContent="Looking up the title in Drive…";
+    const r=await lookupTitle(id);
+    if(u.value.trim()!==v)return;
+    if(r.title){t.value=r.title;auto=true;h.className="hint ok";h.textContent="Title filled from Drive.";}
+    else{h.className="hint err";h.textContent=r.err;}
+  };
+  u.addEventListener("change",go);u.addEventListener("paste",()=>setTimeout(go,0));
+}
+
+function openJob(id,draft){
+  const existing=id?state.jobs.find(x=>x.id===id):null;
+  const j=draft||(existing?{...existing}:{id:uid(),stage:"interested",priority:"Medium",dateAdded:today(),history:[{stage:"interested",date:today()}]});
+  const f=(n,l,type="text",extra="")=>`<label for="f-${n}">${l}<input id="f-${n}" name="${n}" type="${type}" value="${esc(j[n]||"")}" ${extra}></label>`;
+  shell(`
+    <div class="drawer-h"><h2>${existing?esc(j.company||"Edit job"):"Add job"}</h2><button class="btn" type="button" id="xBtn">Close</button></div>
+    <div class="grid2">${f("company","Company","text","required")}${f("role","Role")}</div>
+    <div class="grid2">
+      <label for="f-stage">Stage<select id="f-stage" name="stage">${STAGES.map(s=>`<option value="${s.id}" ${s.id===j.stage?"selected":""}>${s.label}</option>`).join("")}</select></label>
+      <label for="f-outcome" id="outWrap">Outcome<select id="f-outcome" name="outcome"><option value="">–</option>${OUTCOMES.map(o=>`<option ${o===j.outcome?"selected":""}>${o}</option>`).join("")}</select></label>
+    </div>
+    <div class="grid2">
+      <label for="f-priority">Priority<select id="f-priority" name="priority">${["High","Medium","Low"].map(p=>`<option ${p===(j.priority||"Medium")?"selected":""}>${p}</option>`).join("")}</select></label>
+      ${f("source","Source","text",'placeholder="LinkedIn, Indeed, referral…"')}
+    </div>
+    <div class="grid2">${f("location","Location / remote")}${f("comp","Posted comp range")}</div>
+    ${f("url","Job posting link","url",'placeholder="https://"')}
+    <fieldset><legend>What they received</legend>${DOCS.map(d=>docField(d,j)).join("")}</fieldset>
+    <div class="grid2">${f("dateApplied","Date applied","date")}${f("dateAdded","Date added","date")}</div>
+    <div class="grid2">${f("nextStep","Next step",'text','placeholder="Follow up with recruiter"')}${f("nextDate","Next step date","date")}</div>
+    ${f("contact","Contacts",'text','placeholder="Recruiter, hiring manager, referral"')}
+    <label for="f-notes">Notes<textarea id="f-notes" name="notes" placeholder="Interview notes, questions asked, salary talk">${esc(j.notes||"")}</textarea></label>
+    ${(j.history||[]).length?`<div><h3 style="font-size:13px;margin-bottom:6px">Stage history</h3><ul class="hist">${j.history.map(h=>`<li><span class="d">${esc(h.date)}</span>${esc(STAGES[STAGE_IDX[h.stage]]?.label||h.stage)}</li>`).join("")}</ul></div>`:""}
+    <div class="foot">
+      <div>${existing?`<button class="btn danger" type="button" id="delBtn">Delete</button>`:""}</div>
+      <div class="actions"><button class="btn" type="button" id="cancelBtn">Cancel</button><button class="btn primary" type="submit">Save</button></div>
+    </div>`);
+  DOCS.forEach(bindDocField);
+  const outWrap=$("#outWrap"),stageSel=$("#f-stage");
+  const syncOut=()=>{outWrap.style.visibility=stageSel.value==="closed"?"visible":"hidden";};syncOut();stageSel.addEventListener("change",syncOut);
+  $("#xBtn").onclick=$("#cancelBtn").onclick=closeDrawer;
+  const del=$("#delBtn");if(del)del.onclick=async()=>{if(!del.classList.contains("armed")){del.classList.add("armed");del.textContent="Confirm delete";return;}if(await deleteJob(j.id)){closeDrawer();toast("Deleted");}};
+  $("#dform").addEventListener("submit",async e=>{e.preventDefault();
+    const fd=new FormData(e.target),n={...j};
+    for(const [k,v] of fd.entries())n[k]=String(v).trim();
+    if(!n.company){$("#f-company").focus();toast("Add a company name to save.");return;}
+    n.history=j.history||[];
+    if(!draft&&n.stage!==j.stage)n.history=[...n.history,{stage:n.stage,date:today()}];
+    if(n.stage==="applied"&&!n.dateApplied)n.dateApplied=today();
+    if(n.stage!=="closed")n.outcome="";
+    delete n.resume;delete n.cover;delete n.linkedin;
+    if(await saveJob(n)){closeDrawer();toast(existing?"Saved":"Added "+n.company);}
+  });
+}
+
+/* ---------- CSV export ---------- */
+function csv(){
+  const cols=["company","role","stage","outcome","priority","source","location","comp","url","dateAdded","dateApplied","resumeTitle","resumeUrl","coverTitle","coverUrl","nextStep","nextDate","contact","notes"];
+  const cell=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const rows=state.jobs.map(j=>cols.map(c=>c==="stage"?STAGES[STAGE_IDX[j.stage]]?.label:j[c]).map(cell).join(","));
+  return [cols.join(","),...rows].join("\n");
+}
+
+/* ---------- wiring ---------- */
+document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(t&&t.dataset.act==="add-job")openJob(null);});
+function setView(v){state.view=v;try{localStorage.setItem("jst-view",v);}catch(e){}render();}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>setView(t.dataset.view)));
+$("#addJobBtn").addEventListener("click",()=>openJob(null));
+render();
+
+(async()=>{
+  const c=window.claude;
+  const db=c&&c.use?await c.use("db"):null;
+  if(!db){const b=$("#banner");b.hidden=false;b.textContent="Saving isn't available in this view. Changes will be lost when you close the page.";return;}
+  state.db=db;
+  const onErr=()=>{const b=$("#banner");b.hidden=false;b.textContent="Lost the connection to your saved data. Reload the page to reconnect.";};
+  db.collection("jobs").onSnapshot(s=>{state.jobs=s.docs.map(d=>({id:d.id,...d.data()}));if(!$("#dform"))render();else renderStats();},onErr);
+  const dl=c.use?await c.use("downloads"):null;
+  if(dl){const b=$("#exportBtn");b.hidden=false;b.addEventListener("click",async()=>{
+    try{await dl.save({filename:"job-search-"+today()+".csv",data:csv()});}catch(e){toast("Export was cancelled.");}});}
+})();
+</script>
+
+</body></html>

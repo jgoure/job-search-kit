@@ -1,0 +1,11 @@
+# Your job search data belongs in your workspace folder, never in this repo.
+/job-search.config.json
+/Jobs/
+/Career/
+/ats/
+/Logs/
+/job-alert-rules.md
+*.pdf
+*.docx
+.DS_Store
+__pycache__/

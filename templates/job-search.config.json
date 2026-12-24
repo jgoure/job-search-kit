@@ -1,0 +1,30 @@
+{
+  "name": "",
+  "file_name_prefix": "",
+  "time_zone": "",
+  "home_metro": "",
+  "metro_cities": [],
+  "state_or_region": "",
+  "country_code": "US",
+  "remote_ok": null,
+  "onsite_or_hybrid_ok": null,
+  "relocation_ok": null,
+  "max_travel_percent": null,
+  "salary_floor": null,
+  "currency": "USD",
+  "max_posting_age_days": 21,
+  "max_alert_age_days": 14,
+  "follow_up_days": 14,
+  "tracker_url": "",
+  "excluded_employers": [],
+  "referral_companies": [],
+  "gmail_labels": {
+    "leads": "Jobs/Leads",
+    "interested": "Jobs/Interested",
+    "passed": "Jobs/Passed",
+    "applications": "Jobs/Applications"
+  },
+  "review_drafts_in": "claude-docs",
+  "combined_pdf_for": ["ashby", "lever", "icims"],
+  "after_submission_skills": []
+}

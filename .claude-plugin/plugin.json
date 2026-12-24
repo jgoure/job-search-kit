@@ -1,0 +1,9 @@
+{
+  "name": "job-search-kit",
+  "displayName": "Job Search Kit",
+  "version": "1.0.0",
+  "description": "Run a job search with Claude: triage job alerts and employer replies in Gmail, search job boards, track every role on a pipeline board, and prepare tailored applications that you review and submit yourself.",
+  "author": { "name": "jgoure", "url": "https://github.com/jgoure" },
+  "repository": "https://github.com/jgoure/job-search-kit",
+  "keywords": ["job-search", "resume", "cover-letter", "applications", "gmail", "tracker"]
+}
