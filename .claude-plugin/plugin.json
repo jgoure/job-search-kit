@@ -5,5 +5,6 @@
   "description": "Run a job search with Claude: triage job alerts and employer replies in Gmail, search job boards, track every role on a pipeline board, and prepare tailored applications that you review and submit yourself.",
   "author": { "name": "jgoure", "url": "https://github.com/jgoure" },
   "repository": "https://github.com/jgoure/job-search-kit",
+  "license": "MIT",
   "keywords": ["job-search", "resume", "cover-letter", "applications", "gmail", "tracker"]
 }

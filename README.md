@@ -63,3 +63,7 @@ The skills never send email, submit applications, enter passwords or answer volu
 - Pay floor, places, labels and follow-up timing: `job-search.config.json`
 - Resume and letter rules: sections 1.6 to 1.8 of `Career/career-file.md`
 - Extra steps after each application, such as logging unemployment work-search contacts: add your own skill's name to `after_submission_skills`
+
+## License
+
+[MIT](LICENSE)
